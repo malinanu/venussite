@@ -87,8 +87,93 @@ export default async function HomePage() {
     csrData.docs.length > 0
   const isContactPublished = (siteSettings.contactSectionStatus || 'published') === 'published'
 
+  const siteUrl = (process.env.NEXT_PUBLIC_SERVER_URL || 'https://venusproductions.com.au').replace(
+    /\/+$/,
+    '',
+  )
+  const toAbsoluteUrl = (pathOrUrl: string) =>
+    pathOrUrl.startsWith('http') ? pathOrUrl : `${siteUrl}${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`
+
+  const sameAs = [
+    siteSettings.youtubeChannel,
+    siteSettings.facebookUrl,
+    siteSettings.instagramUrl,
+  ].filter((u): u is string => Boolean(u && u.trim()))
+
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': `${siteUrl}/#website`,
+        url: siteUrl,
+        name: siteSettings.siteName || 'Venus Productions',
+        description:
+          siteSettings.seoDescription ||
+          siteSettings.tagline ||
+          'Venus Productions creates films and teledramas, and brings Sri Lanka’s finest artists to live audiences across Australia.',
+        inLanguage: 'en-AU',
+      },
+      {
+        '@type': 'Organization',
+        '@id': `${siteUrl}/#organization`,
+        name: siteSettings.siteName || 'Venus Productions',
+        url: siteUrl,
+        logo: {
+          '@type': 'ImageObject',
+          url: toAbsoluteUrl(logoIcon),
+        },
+        description:
+          siteSettings.seoDescription ||
+          siteSettings.tagline ||
+          'Film, television and live entertainment — Sri Lankan stories on screen and on stage, across Sri Lanka and Australia.',
+        email: siteSettings.email || 'hello@venusproductions.com.au',
+        ...(siteSettings.phone ? { telephone: siteSettings.phone } : {}),
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: siteSettings.address || 'Melbourne, VIC, Australia',
+          addressCountry: 'AU',
+        },
+        ...(ceoMessage.name
+          ? {
+              founder: {
+                '@type': 'Person',
+                name: ceoMessage.name,
+                jobTitle: ceoMessage.title || 'Chief Executive Officer',
+              },
+            }
+          : {}),
+        ...(sameAs.length > 0 ? { sameAs } : {}),
+      },
+      ...productionsData.docs.map((prod) => ({
+        '@type': 'CreativeWork',
+        name: prod.title,
+        description: prod.synopsis || undefined,
+        image: prod.keyArt ? toAbsoluteUrl(getMediaUrl(prod.keyArt)) : undefined,
+        creator: { '@id': `${siteUrl}/#organization` },
+        url: prod.watchUrl || `${siteUrl}/#productions`,
+      })),
+      ...eventsData.docs.map((evt) => ({
+        '@type': 'Event',
+        name: evt.title,
+        description: evt.description || undefined,
+        location: {
+          '@type': 'Place',
+          name: evt.venue,
+        },
+        image: evt.poster ? toAbsoluteUrl(getMediaUrl(evt.poster)) : undefined,
+        organizer: { '@id': `${siteUrl}/#organization` },
+        url: evt.ticketUrl || `${siteUrl}/#events`,
+      })),
+    ],
+  }
+
   return (
     <div style={{ background: '#0B0908', color: '#F4EEE3', minHeight: '100vh' }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <Header siteSettings={siteSettings} />
       <main>
         {isHeroPublished && <HeroSection hero={hero} accent={accent} logoIcon={logoIcon} />}

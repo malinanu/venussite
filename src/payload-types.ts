@@ -944,6 +944,26 @@ export interface SiteSetting {
   youtubeChannel?: string | null;
   facebookUrl?: string | null;
   instagramUrl?: string | null;
+  /**
+   * Main title shown in Google Search results and browser tabs (50–60 chars recommended)
+   */
+  seoTitle?: string | null;
+  /**
+   * Summary shown under the title in Google Search results (140–160 chars recommended)
+   */
+  seoDescription?: string | null;
+  /**
+   * Comma-separated keywords for search engines
+   */
+  seoKeywords?: string | null;
+  /**
+   * Image shown when sharing links on Facebook, WhatsApp, X, or LinkedIn (1200x630 recommended)
+   */
+  ogImage?: (number | null) | Media;
+  /**
+   * Optional verification token from Google Search Console (content value of google-site-verification meta tag)
+   */
+  googleSiteVerification?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1094,6 +1114,11 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   youtubeChannel?: T;
   facebookUrl?: T;
   instagramUrl?: T;
+  seoTitle?: T;
+  seoDescription?: T;
+  seoKeywords?: T;
+  ogImage?: T;
+  googleSiteVerification?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

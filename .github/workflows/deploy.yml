@@ -57,6 +57,9 @@ jobs:
             echo "==> Installing dependencies..."
             npm ci --prefer-offline 2>/dev/null || npm install
 
+            echo "==> Running idempotent SEO schema check..."
+            node migrate-seo.mjs
+
             echo "==> Building Next.js & Payload CMS..."
             npm run build
 
